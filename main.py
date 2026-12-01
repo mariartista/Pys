@@ -1590,19 +1590,11 @@ async def render(page: ft.Page, state: AppState):
     page.rtl = i18n.is_rtl(state.lang)
     page.scroll = ft.ScrollMode.AUTO
 
-    # System file picker (added once to the overlay; falls back to the
-    # projects-folder dialogs when unavailable, e.g. headless tests).
-    if state.file_picker is None:
-        try:
-            state.file_picker = ft.FilePicker()
-        except Exception:  # noqa: BLE001 - picker optional
-            state.file_picker = None
-    if state.file_picker is not None:
-        try:
-            if not any(c is state.file_picker for c in page.overlay):
-                page.overlay.append(state.file_picker)
-        except Exception:  # noqa: BLE001 - overlay is a plain list in tests
-            pass
+    # NOTE (2026-12-01): the system FilePicker is deliberately NOT used.
+    # On the Windows build the client rejects it ("Unknown control:
+    # FilePicker") and the whole window stays blank, so save/open/export
+    # always use the built-in projects-folder dialogs instead.
+    state.file_picker = None
 
     lang_dropdown = ft.Dropdown(
         value=state.lang,
