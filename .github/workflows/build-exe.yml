@@ -18,19 +18,32 @@ jobs:
           flutter-version: "3.47.9"
           channel: stable
       - run: pip install -r requirements.txt
-      - run: python tests/test_codegen.py
-      # pygame has no Python 3.14 wheel, so the EXE is packaged with
-      # the flet-only requirements; tests above already ran with pygame.
+      - name: Run tests
+        run: |
+          python tests/test_codegen.py
+          python tests/test_ui_smoke.py
+          python tests/test_render.py
+          python tests/test_v1_blocks.py
+          python tests/test_v1_i18n.py
+          python tests/test_v1_ui.py
+          python tests/test_startup.py
+          python tests/test_installer.py
       - run: cp requirements-android.txt requirements.txt
       - run: flet build windows --project PyS --product "PyS" --org dev.pys --description "PyS - like Scratch, with Python output"
-      - name: Zip Windows build
+      - name: Download VC++ Redistributable 2022 x64
         shell: pwsh
-        run: Compress-Archive -Path build/windows/* -DestinationPath build/PyS-windows.zip
+        run: Invoke-WebRequest -Uri https://aka.ms/vs/17/release/vc_redist.x64.exe -OutFile installer/vc_redist.x64.exe
+      - name: Install Inno Setup
+        shell: pwsh
+        run: choco install innosetup -y
+      - name: Build installer
+        shell: pwsh
+        run: iscc installer/pys.iss
       - uses: actions/upload-artifact@v4
         with:
           name: pys-exe
-          path: build/PyS-windows.zip
+          path: installer/build/PyS-Setup-1.0.0.exe
       - name: Publish EXE as release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "exe-${{ github.run_number }}" build/PyS-windows.zip --title "PyS EXE build ${{ github.run_number }}" --notes "Automated EXE build from main."
+        run: gh release create "exe-${{ github.run_number }}" installer/build/PyS-Setup-1.0.0.exe --title "PyS EXE build ${{ github.run_number }}" --notes "Automated EXE build from main."
