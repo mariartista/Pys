@@ -352,6 +352,39 @@ def test_filepicker_fallback_no_crash():
     asyncio.run(run())
 
 
+def test_render_tree_has_no_filepicker():
+    """Regression (2026-12-01): an ft.FilePicker sent to the client makes
+    BOTH the Windows and the Android build show a red 'Unknown control:
+    FilePicker' error and a blank window. render() must never put one in
+    the tree — save/open/export always use the projects-folder dialogs."""
+    async def run():
+        state = _fresh_state()
+        state.project["blocks"] = sample_blocks()
+        page = FakePage()
+        await app.render(page, state)
+        assert state.file_picker is None, "file_picker must stay None"
+        src = Path(app.__file__).read_text(encoding="utf-8")
+        assert "ft.FilePicker(" not in src, \
+            "main.py must not construct ft.FilePicker"
+        seen = set()
+        stack = list(page.added) + list(page.overlay)
+        while stack:
+            ctrl = stack.pop()
+            if id(ctrl) in seen or not isinstance(ctrl, ft.Control):
+                continue
+            seen.add(id(ctrl))
+            assert not isinstance(ctrl, ft.FilePicker), \
+                "FilePicker in rendered tree — client rejects it"
+            for value in vars(ctrl).values():
+                if isinstance(value, ft.Control):
+                    stack.append(value)
+                elif isinstance(value, (list, tuple)):
+                    stack.extend(v for v in value
+                                 if isinstance(v, ft.Control))
+        print("OK v1-ui: rendered tree has no FilePicker (regression)")
+    asyncio.run(run())
+
+
 # --------------------------------------------- Task 5: Windows-app export
 def test_windows_export_zip_contents():
     state = _fresh_state()
