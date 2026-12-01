@@ -10,9 +10,11 @@ PyS یک ویرایشگر بلوکی مثل اسکرچ است؛ بلوک‌ها 
 
 ## دانلود
 
-**اندروید (APK):** [PyS.apk — نسخه ۰٫۱](https://github.com/mariartista/Pys/releases/download/apk-8/PyS.apk) — ۱۴۴٬۶۸۵٬۴۰۲ بایت (حدود ۱۳۸ مگابایت)
+**اندروید (APK):** [PyS.apk — نسخه ۰٫۱](https://github.com/mariartista/Pys/releases/download/v0.1/PyS.apk) — ۱۴۴٬۶۸۵٬۲۹۸ بایت (حدود ۱۳۸ مگابایت)
 
-**ویندوز (EXE):** [PyS-windows.zip — نسخه ۰٫۱](https://github.com/mariartista/Pys/releases/download/exe-11/PyS-windows.zip) — ۳۶٬۵۷۱٬۶۰۰ بایت (حدود ۳۵ مگابایت) — بعد از دانلود از حالت فشرده خارجش کن و `PyS.exe` را اجرا کن.
+**ویندوز (EXE):** [PyS-windows.zip — نسخه ۰٫۱](https://github.com/mariartista/Pys/releases/download/v0.1/PyS-windows.zip) — ۳۶٬۵۷۱٬۶۰۰ بایت (حدود ۳۵ مگابایت) — بعد از دانلود از حالت فشرده خارجش کن و `PyS.exe` را اجرا کن.
+
+هر دو فایل در یک ریلیز هستند: [PyS v0.1](https://github.com/mariartista/Pys/releases/tag/v0.1)
 
 ## اجرا (روی کامپیوتر — نسخه دسکتاپ)
 
@@ -197,9 +199,11 @@ One codebase, two outputs: **Windows EXE** and **Android APK** — with Flet
 
 ## Downloads
 
-**Android (APK):** [PyS.apk — version 0.1](https://github.com/mariartista/Pys/releases/download/apk-8/PyS.apk) — 144,685,402 bytes (about 138 MB)
+**Android (APK):** [PyS.apk — version 0.1](https://github.com/mariartista/Pys/releases/download/v0.1/PyS.apk) — 144,685,298 bytes (about 138 MB)
 
-**Windows (EXE):** [PyS-windows.zip — version 0.1](https://github.com/mariartista/Pys/releases/download/exe-11/PyS-windows.zip) — 36,571,600 bytes (about 35 MB) — unzip it and run `PyS.exe`.
+**Windows (EXE):** [PyS-windows.zip — version 0.1](https://github.com/mariartista/Pys/releases/download/v0.1/PyS-windows.zip) — 36,571,600 bytes (about 35 MB) — unzip it and run `PyS.exe`.
+
+Both files are in one release: [PyS v0.1](https://github.com/mariartista/Pys/releases/tag/v0.1)
 
 ## Run (on a computer — desktop version)
 
