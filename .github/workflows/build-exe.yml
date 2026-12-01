@@ -19,6 +19,9 @@ jobs:
           channel: stable
       - run: pip install -r requirements.txt
       - run: python tests/test_codegen.py
+      # pygame has no Python 3.14 wheel, so the EXE is packaged with
+      # the flet-only requirements; tests above already ran with pygame.
+      - run: cp requirements-android.txt requirements.txt
       - run: flet build windows --project PyS --product "PyS" --org dev.pys --description "PyS - like Scratch, with Python output"
       - uses: actions/upload-artifact@v4
         with:
