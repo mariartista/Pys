@@ -32,8 +32,11 @@ Source: "..\build\windows\*"; DestDir: "{app}"; Flags: ignoreversion recursesubd
 Source: "vc_redist.x64.exe"; DestDir: "{tmp}"; Flags: deleteafterinstall
 
 [Icons]
-Name: "{autodesktop}\PyS"; Filename: "{app}\PyS.exe"
-Name: "{group}\PyS"; Filename: "{app}\PyS.exe"
+; The app is launched with --enable-software-rendering: on older PCs the
+; GPU/ANGLE path cannot paint the Flutter window (blank window), so the
+; shortcuts force the software rasterizer. Harmless on newer PCs.
+Name: "{autodesktop}\PyS"; Filename: "{app}\PyS.exe"; Parameters: "--enable-software-rendering"
+Name: "{group}\PyS"; Filename: "{app}\PyS.exe"; Parameters: "--enable-software-rendering"
 Name: "{group}\Uninstall PyS"; Filename: "{uninstallexe}"
 
 [Run]
