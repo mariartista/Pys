@@ -1,0 +1,5 @@
+# Android APK build requirements (Flet app only).
+# pygame is intentionally excluded: it has no Android-compatible build and
+# `flet build apk` cannot package it. The desktop app and tests still use
+# requirements.txt (flet + pygame); the generated pygame code runs on desktop.
+flet==1.1.4
