@@ -12,7 +12,7 @@ PyS یک ویرایشگر بلوکی مثل اسکرچ است؛ بلوک‌ها 
 
 **اندروید (APK):** [PyS.apk — نسخه ۰٫۱](https://github.com/mariartista/Pys/releases/download/apk-8/PyS.apk) — ۱۴۴٬۶۸۵٬۴۰۲ بایت (حدود ۱۳۸ مگابایت)
 
-**ویندوز (EXE):** به‌زودی — بیلد EXE در حال ساخته شدن است و لینکش همین‌جا می‌آید.
+**ویندوز (EXE):** [PyS-windows.zip — نسخه ۰٫۱](https://github.com/mariartista/Pys/releases/download/exe-11/PyS-windows.zip) — ۳۶٬۵۷۱٬۶۰۰ بایت (حدود ۳۵ مگابایت) — بعد از دانلود از حالت فشرده خارجش کن و `PyS.exe` را اجرا کن.
 
 ## اجرا (روی کامپیوتر — نسخه دسکتاپ)
 
@@ -199,7 +199,7 @@ One codebase, two outputs: **Windows EXE** and **Android APK** — with Flet
 
 **Android (APK):** [PyS.apk — version 0.1](https://github.com/mariartista/Pys/releases/download/apk-8/PyS.apk) — 144,685,402 bytes (about 138 MB)
 
-**Windows (EXE):** coming soon — the EXE build is in progress and its link will appear here.
+**Windows (EXE):** [PyS-windows.zip — version 0.1](https://github.com/mariartista/Pys/releases/download/exe-11/PyS-windows.zip) — 36,571,600 bytes (about 35 MB) — unzip it and run `PyS.exe`.
 
 ## Run (on a computer — desktop version)
 
