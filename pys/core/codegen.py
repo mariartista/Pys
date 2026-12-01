@@ -8,6 +8,7 @@ file ALWAYS runs (``python my_project.py``).
 from __future__ import annotations
 
 import os
+import re
 
 from .blocks import BY_ID
 
@@ -35,6 +36,57 @@ except ImportError:
     print("[PyS] Install it with:  pip install pygame")
 
 STAGE_W, STAGE_H = 480, 360  # Scratch stage size
+SCENE = (255, 255, 255)  # active scene colour (RGB); overridden by PyS
+
+SPRITES = {}  # name -> Sprite, populated by generated code
+
+
+def ask(text):
+    """Ask the user a question on the console; return the typed answer."""
+    try:
+        return input(str(text) + " ")
+    except EOFError:
+        return ""
+
+
+_timer_start = time.monotonic()
+
+
+class _Timer:
+    """Seconds since the last reset_timer() (compares like a float)."""
+
+    def _elapsed(self):
+        return time.monotonic() - _timer_start
+
+    def __gt__(self, other):
+        return self._elapsed() > other
+
+    def __lt__(self, other):
+        return self._elapsed() < other
+
+    def __ge__(self, other):
+        return self._elapsed() >= other
+
+    def __le__(self, other):
+        return self._elapsed() <= other
+
+    def __eq__(self, other):
+        return self._elapsed() == other
+
+    def __float__(self):
+        return self._elapsed()
+
+    def __int__(self):
+        return int(self._elapsed())
+
+    def __repr__(self):
+        return repr(self._elapsed())
+
+
+def reset_timer():
+    """Reset the timer to zero seconds."""
+    global _timer_start
+    _timer_start = time.monotonic()
 
 
 def wait(secs):
@@ -42,19 +94,79 @@ def wait(secs):
     time.sleep(float(secs))
 
 
+# -- sounds: small tones synthesised at runtime (no audio files needed) --
+_SOUND_SPECS = {
+    # name: (kind, freq_start, freq_end, seconds)
+    "Meow": ("sine", 660, 660, 0.5),
+    "Pop": ("sine", 1200, 1200, 0.12),
+    "Laser": ("sweep", 1800, 900, 0.4),
+    "Clap": ("noise", 0, 0, 0.15),
+    "Boing": ("sweep", 200, 800, 0.5),
+}
+_SOUND_CACHE = {}
+_VOLUME = 1.0
+
+
+def _tone_sound(name):
+    """Build a pygame Sound for a named tone (numpy + sndarray).
+
+    Returns None when pygame/numpy are unavailable or audio init fails.
+    """
+    if name in _SOUND_CACHE:
+        return _SOUND_CACHE[name]
+    sound = None
+    try:
+        import numpy as np
+        from pygame import sndarray
+        kind, f0, f1, secs = _SOUND_SPECS.get(
+            name, ("sine", 440, 440, 0.3))
+        rate = 22050
+        n = max(1, int(rate * secs))
+        t = np.arange(n, dtype=np.float64) / rate
+        if kind == "noise":
+            samples = np.random.uniform(-1.0, 1.0, n)
+        else:
+            freq = np.linspace(f0, f1, n)
+            samples = np.sin(2.0 * np.pi * freq * t)
+        # fade in/out to avoid clicks
+        fade = min(n // 10, 2000)
+        if fade:
+            ramp = np.linspace(0.0, 1.0, fade)
+            samples[:fade] *= ramp
+            samples[-fade:] *= ramp[::-1]
+        data = (samples * 32767).astype(np.int16)
+        pygame.mixer.init(frequency=rate)
+        sound = sndarray.make_sound(data)
+        sound.set_volume(_VOLUME)
+    except Exception:
+        sound = None
+    _SOUND_CACHE[name] = sound
+    return sound
+
+
 def play_sound(name):
-    """Play a sound (named sound; pygame mixer if available)."""
+    """Play a sound (synthesised tone; pygame mixer if available)."""
     print(f"[sound] {name}")
     if HAS_PYGAME:
-        try:
-            pygame.mixer.init()
-            # No bundled audio files in v0.1: beep via mixer is skipped.
-        except Exception:
-            pass
+        sound = _tone_sound(str(name))
+        if sound is not None:
+            try:
+                sound.play()
+            except Exception:
+                pass
 
 
 def set_volume(volume):
+    global _VOLUME
+    _VOLUME = max(0.0, min(1.0, float(volume) / 100.0))
     print(f"[volume] {volume}%")
+    if HAS_PYGAME:
+        for sound in _SOUND_CACHE.values():
+            if sound is not None:
+                try:
+                    sound.set_volume(_VOLUME)
+                except Exception:
+                    pass
 
 
 def stop_all_sounds():
@@ -74,7 +186,8 @@ def stop_all():
 class Sprite:
     """A Scratch sprite on a 480x360 stage (centre = 0, 0)."""
 
-    def __init__(self, name="Cat", x=0, y=0, direction=90, size=100):
+    def __init__(self, name="Cat", x=0, y=0, direction=90, size=100,
+                 costumes=None):
         self.name = name
         self.x = float(x)
         self.y = float(y)
@@ -82,9 +195,23 @@ class Sprite:
         self.size = float(size)
         self.visible = True
         self.costume = 0
+        self.costumes = costumes or [
+            ("costume1", "🐱", (255, 165, 0)),
+            ("costume2", "😺", (76, 151, 255)),
+        ]
         self.say_text = ""
         self._screen = None
         self._font = None
+
+    def costume_colour(self):
+        """RGB colour of the active costume."""
+        if not self.costumes:
+            return (255, 165, 0)
+        entry = self.costumes[self.costume % len(self.costumes)]
+        try:
+            return tuple(entry[2])
+        except Exception:
+            return (255, 165, 0)
 
     # -- motion ------------------------------------------------------
     def move(self, steps):
@@ -125,6 +252,16 @@ class Sprite:
     def set_direction(self, degrees):
         self.direction = float(degrees) % 360
 
+    # -- sensing -----------------------------------------------------
+    def touching_edge(self):
+        return abs(self.x) >= 240 or abs(self.y) >= 180
+
+    def touching_sprite(self, name):
+        other = SPRITES.get(name)
+        if other is None:
+            return False
+        return math.hypot(other.x - self.x, other.y - self.y) <= 50
+
     def _clamp(self):
         self.x = max(-240, min(240, self.x))
         self.y = max(-180, min(180, self.y))
@@ -154,41 +291,50 @@ class Sprite:
         self.size = max(10, float(size))
 
     def next_costume(self):
-        self.costume = (self.costume + 1) % 2
+        self.costume = (self.costume + 1) % max(1, len(self.costumes))
         print(f"[{self.name}] costume {self.costume}")
 
     # -- drawing -----------------------------------------------------
-    def draw(self):
-        if not HAS_PYGAME:
-            return
+    def _ensure_screen(self):
         if self._screen is None:
             pygame.init()
             self._screen = pygame.display.set_mode((STAGE_W, STAGE_H))
             pygame.display.set_caption("PyS Stage — " + self.name)
             self._font = pygame.font.SysFont(None, 24)
-        screen = self._screen
-        screen.fill((255, 255, 255))
-        if self.visible:
-            cx, cy = STAGE_W // 2 + int(self.x), STAGE_H // 2 - int(self.y)
-            r = max(6, int(20 * self.size / 100))
-            colour = (255, 165, 0) if self.costume == 0 else (76, 151, 255)
-            pygame.draw.circle(screen, colour, (cx, cy), r)
-            # direction nose
-            rad = math.radians(90 - self.direction)
-            nx = cx + int(r * math.cos(rad))
-            ny = cy - int(r * math.sin(rad))
-            pygame.draw.line(screen, (0, 0, 0), (cx, cy), (nx, ny), 3)
-            if self.say_text:
-                bubble = self._font.render(str(self.say_text), True, (0, 0, 0))
-                bx = min(cx + r + 6, STAGE_W - bubble.get_width() - 6)
-                by = max(6, cy - r - 30)
-                pygame.draw.rect(screen, (255, 255, 255),
-                                 (bx - 4, by - 4, bubble.get_width() + 8,
-                                  bubble.get_height() + 8))
-                pygame.draw.rect(screen, (0, 0, 0),
-                                 (bx - 4, by - 4, bubble.get_width() + 8,
-                                  bubble.get_height() + 8), 1)
-                screen.blit(bubble, (bx, by))
+        return self._screen
+
+    def _draw_shape(self, screen):
+        """Draw this sprite onto an already-filled screen (no flip)."""
+        if not self.visible:
+            return
+        cx, cy = STAGE_W // 2 + int(self.x), STAGE_H // 2 - int(self.y)
+        r = max(6, int(20 * self.size / 100))
+        colour = self.costume_colour()
+        pygame.draw.circle(screen, colour, (cx, cy), r)
+        # direction nose
+        rad = math.radians(90 - self.direction)
+        nx = cx + int(r * math.cos(rad))
+        ny = cy - int(r * math.sin(rad))
+        pygame.draw.line(screen, (0, 0, 0), (cx, cy), (nx, ny), 3)
+        if self.say_text:
+            font = self._font or pygame.font.SysFont(None, 24)
+            bubble = font.render(str(self.say_text), True, (0, 0, 0))
+            bx = min(cx + r + 6, STAGE_W - bubble.get_width() - 6)
+            by = max(6, cy - r - 30)
+            pygame.draw.rect(screen, (255, 255, 255),
+                             (bx - 4, by - 4, bubble.get_width() + 8,
+                              bubble.get_height() + 8))
+            pygame.draw.rect(screen, (0, 0, 0),
+                             (bx - 4, by - 4, bubble.get_width() + 8,
+                              bubble.get_height() + 8), 1)
+            screen.blit(bubble, (bx, by))
+
+    def draw(self):
+        if not HAS_PYGAME:
+            return
+        screen = self._ensure_screen()
+        screen.fill(SCENE)
+        self._draw_shape(screen)
         pygame.display.flip()
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
@@ -196,30 +342,74 @@ class Sprite:
                 sys.exit(0)
 
 
+def draw_stage(sprites):
+    """Fill the stage with the scene colour and draw every sprite once."""
+    if not HAS_PYGAME:
+        return
+    sprites = list(sprites)
+    if not sprites:
+        return
+    screen = sprites[0]._ensure_screen()
+    screen.fill(SCENE)
+    for sprite in sprites:
+        sprite._draw_shape(screen)
+    pygame.display.flip()
+    for event in pygame.event.get():
+        if event.type == pygame.QUIT:
+            pygame.quit()
+            sys.exit(0)
+
+
 def show_stage(sprite, seconds=None):
     """Keep the stage window open. seconds=None means until closed.
 
     PYS_DEMO_SECONDS env var (used by tests) limits the window time.
+    `sprite` may be one Sprite or a list of Sprites (all are drawn).
     """
     if not HAS_PYGAME:
         print("[PyS] stage finished (print mode).")
         return
+    sprites = sprite if isinstance(sprite, list) else [sprite]
     if seconds is None:
         seconds = os.environ.get("PYS_DEMO_SECONDS")
         seconds = float(seconds) if seconds else None
-    sprite.draw()
+    draw_stage(sprites)
     start = time.time()
     while True:
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
                 pygame.quit()
                 return
-        sprite.draw()
+        draw_stage(sprites)
         time.sleep(0.05)
         if seconds is not None and time.time() - start >= seconds:
             pygame.quit()
             return
 '''
+
+
+def _sanitize_ident(name: object, default: str = "x") -> str:
+    """Make a name safe as a Python identifier (keeps Persian letters)."""
+    name = str(name).strip() or default
+    name = "".join(c if (c.isalnum() or c == "_") else "_" for c in name)
+    if name and name[0].isdigit():
+        name = "var_" + name
+    return name or default
+
+
+def _collect_list_names(instances: list) -> list[str]:
+    """List names used by list blocks, walked recursively (incl. else)."""
+    names: list[str] = []
+    for inst in instances:
+        if inst.get("def") in ("list_add", "list_remove", "list_clear",
+                               "list_length"):
+            name = _sanitize_ident(
+                inst.get("params", {}).get("list", "لیست"), "لیست")
+            if name not in names:
+                names.append(name)
+        names.extend(_collect_list_names(inst.get("children", [])))
+        names.extend(_collect_list_names(inst.get("else_children", [])))
+    return names
 
 
 def _render_block(inst: dict, indent: int) -> list[str]:
@@ -234,12 +424,16 @@ def _render_block(inst: dict, indent: int) -> list[str]:
     # (e.g. {var}) must be valid identifiers — sanitise defensively.
     if definition.id in ("set_var", "change_var", "show_var",
                          "set_random", "op_add"):
-        var = str(params.get("var", "x")).strip() or "x"
-        var = "".join(c if (c.isalnum() or c == "_") else "_"
-                      for c in var)
-        if var[0].isdigit():
-            var = "var_" + var
-        params["var"] = var
+        params["var"] = _sanitize_ident(params.get("var", "x"))
+    if definition.id in ("list_add", "list_remove", "list_clear",
+                         "list_length"):
+        params["list"] = _sanitize_ident(params.get("list", "لیست"),
+                                         "لیست")
+    if definition.id == "list_length":
+        params["var"] = _sanitize_ident(params.get("var", "طول"), "طول")
+    if definition.id in ("define_function", "call_function"):
+        params["name"] = _sanitize_ident(params.get("name", "my_func"),
+                                         "my_func")
     if definition.id == "if" or definition.id == "if_else":
         cond = str(params.get("condition", "True")).strip() or "True"
         # Denylist only: allow any identifier (incl. Persian names),
@@ -247,6 +441,12 @@ def _render_block(inst: dict, indent: int) -> list[str]:
         if (any(c in cond for c in ';\"\'\\')
                 or "__" in cond or "import" in cond):
             cond = "True"
+        # Bare sprite coordinates in a condition refer to the sprite
+        # (x -> sprite.x, y -> sprite.y, ...), exactly like the in-app
+        # interpreter's namespace. Without this, the default condition
+        # "x > 0" would crash the exported program (NameError: x).
+        cond = re.sub(r"(?<![\w.])(x|y|direction|size)\b",
+                      r"sprite.\1", cond)
         params["condition"] = cond
 
     def _bare_or_repr(value: str) -> str:
@@ -265,12 +465,15 @@ def _render_block(inst: dict, indent: int) -> list[str]:
 
     if definition.id == "set_var":
         params["value"] = _bare_or_repr(params.get("value", "0"))
+    if definition.id == "list_add":
+        params["value"] = _bare_or_repr(params.get("value", "1"))
     if definition.id == "op_add":
         for key in ("a", "b"):
             params[key] = _bare_or_repr(params.get(key, "0"))
     try:
         fmt_params = dict(params)
         fmt_params["children"] = "{children}"  # filled in below
+        fmt_params["else_children"] = "{else_children}"  # filled in below
         rendered = definition.template.format(**fmt_params)
     except (KeyError, ValueError):
         rendered = definition.template
@@ -278,15 +481,25 @@ def _render_block(inst: dict, indent: int) -> list[str]:
     lines: list[str] = []
     if definition.container:
         children = inst.get("children", [])
+        child_pad = " " * (4 * (indent + 1))
         if not children:
-            child_code = pad + "    pass"
+            child_code = child_pad + "pass"
         else:
             child_lines: list[str] = []
             for child in children:
                 child_lines.extend(_render_block(child, indent + 1))
             child_code = "\n".join(child_lines)
         rendered = rendered.replace("{children}", child_code)
-        child_pad = " " * (4 * (indent + 1))
+        if "{else_children}" in rendered:
+            else_children = inst.get("else_children", [])
+            if not else_children:
+                else_code = child_pad + "pass"
+            else:
+                else_lines: list[str] = []
+                for child in else_children:
+                    else_lines.extend(_render_block(child, indent + 1))
+                else_code = "\n".join(else_lines)
+            rendered = rendered.replace("{else_children}", else_code)
         for line in rendered.split("\n"):
             if not line.strip() or line.startswith(child_pad):
                 # child lines are already indented by the recursion
@@ -299,18 +512,77 @@ def _render_block(inst: dict, indent: int) -> list[str]:
     return lines
 
 
+def _hex_to_rgb(value: str) -> tuple:
+    """'#RRGGBB' (or 'RRGGBB') -> (r, g, b); falls back to white."""
+    try:
+        text = str(value).strip().lstrip("#")
+        if len(text) == 6:
+            return (int(text[0:2], 16), int(text[2:4], 16),
+                    int(text[4:6], 16))
+    except ValueError:
+        pass
+    return (255, 255, 255)
+
+
+def _costumes_literal(sprite: dict) -> str:
+    """Costumes of a sprite dict as a Python literal of (name, emoji, rgb)."""
+    costumes = sprite.get("costumes") or [
+        {"name": "costume1", "emoji": "🐱", "color": "#FFA500"},
+        {"name": "costume2", "emoji": "😺", "color": "#4C97FF"},
+    ]
+    parts = []
+    for costume in costumes:
+        parts.append(
+            f'({costume.get("name", "costume")!r}, '
+            f'{costume.get("emoji", "🐱")!r}, '
+            f'{_hex_to_rgb(costume.get("color", "#FFA500"))!r})')
+    return "[" + ", ".join(parts) + "]"
+
+
 def generate_code(blocks: list, sprite: dict | None = None,
-                  filename: str = "my_project.py") -> str:
-    """Generate the full standalone .py source for a block list."""
+                  filename: str = "my_project.py", sprites: list | None = None,
+                  scene: dict | None = None, active_sprite: int = 0) -> str:
+    """Generate the full standalone .py source for a block list.
+
+    `sprites` (v1.0) is the full sprite list; the active one is also
+    bound to the name ``sprite`` so block templates keep working.
+    `scene` supplies the stage background colour (SCENE global).
+    """
     sprite = sprite or {}
-    name = sprite.get("name", "Cat")
+    if not sprites:
+        sprites = [sprite] if sprite else [{}]
+    if not 0 <= active_sprite < len(sprites):
+        active_sprite = 0
+    scene = scene or {}
+    scene_rgb = _hex_to_rgb(scene.get("color", "#FFFFFF"))
     code_lines = [HEADER.format(filename=filename), _RUNTIME.strip(), "",
-                  f'sprite = Sprite(name={name!r}, x={sprite.get("x", 0)}, '
-                  f'y={sprite.get("y", 0)}, '
-                  f'direction={sprite.get("direction", 90)}, '
-                  f'size={sprite.get("size", 100)})',
-                  "", "def main():",
-                  "    # --- your blocks (from PyS) ---"]
+                  f"SCENE = {scene_rgb!r}  # scene: "
+                  f"{scene.get('name', 'Scene 1')}",
+                  ""]
+    var_names: list[str] = []
+    for i, spr in enumerate(sprites):
+        var = "sprite" if i == active_sprite else f"sprite_{i + 1}"
+        var_names.append(var)
+        code_lines.append(
+            f'{var} = Sprite(name={spr.get("name", "Cat")!r}, '
+            f'x={spr.get("x", 0)}, y={spr.get("y", 0)}, '
+            f'direction={spr.get("direction", 90)}, '
+            f'size={spr.get("size", 100)}, '
+            f'costumes={_costumes_literal(spr)})')
+    all_sprites = "[" + ", ".join(var_names) + "]"
+    sprites_map = "{" + ", ".join(
+        f"{spr.get('name', 'Cat')!r}: {var}"
+        for spr, var in zip(sprites, var_names)) + "}"
+    code_lines.extend([
+        f"ALL_SPRITES = {all_sprites}",
+        f"SPRITES = {sprites_map}",
+        "",
+        "def main():",
+        "    # --- your blocks (from PyS) ---",
+        "    timer = _Timer()",
+    ])
+    for list_name in _collect_list_names(blocks):
+        code_lines.append(f"    {list_name} = []")
     body: list[str] = []
     for inst in blocks:
         body.extend(_render_block(inst, 1))
@@ -319,8 +591,8 @@ def generate_code(blocks: list, sprite: dict | None = None,
     code_lines.extend(body)
     code_lines.extend([
         "",
-        "    sprite.draw()",
-        "    show_stage(sprite)",
+        "    draw_stage(ALL_SPRITES)",
+        "    show_stage(ALL_SPRITES)",
         "",
         "",
         'if __name__ == "__main__":',
@@ -335,4 +607,5 @@ def count_blocks(blocks: list) -> int:
     for inst in blocks:
         total += 1
         total += count_blocks(inst.get("children", []))
+        total += count_blocks(inst.get("else_children", []))
     return total
