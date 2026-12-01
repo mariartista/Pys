@@ -8,6 +8,12 @@ PyS یک ویرایشگر بلوکی مثل اسکرچ است؛ بلوک‌ها 
 
 یک کدبیس، دو خروجی: **EXE ویندوز** و **APK اندروید** — با Flet (پایتون + فلاتر).
 
+## دانلود
+
+**اندروید (APK):** [PyS.apk — نسخه ۰٫۱](https://github.com/mariartista/Pys/releases/download/apk-8/PyS.apk) — ۱۴۴٬۶۸۵٬۴۰۲ بایت (حدود ۱۳۸ مگابایت)
+
+**ویندوز (EXE):** به‌زودی — بیلد EXE در حال ساخته شدن است و لینکش همین‌جا می‌آید.
+
 ## اجرا (روی کامپیوتر — نسخه دسکتاپ)
 
 **لینوکس / مک:**
@@ -85,17 +91,24 @@ python -m venv .venv
 build_exe.bat
 # یا دستی:
 flet build windows --project PyS --product "PyS" --org dev.pys
-# خروجی: build/windows/x64/runner/Release/PyS.exe
+# خروجی: build/windows/PyS.exe
 ```
 
 ## ساخت APK (اندروید — روی لینوکس هم می‌شود)
 
 ```bash
 ./build_apk.sh
-# خروجی: build/apk/app-release.apk
+# خروجی: build/apk/PyS.apk
 ```
 
 نیازها: Flutter SDK + Android SDK (API 34+) + Java 17.
+
+**ساخت خودکار با GitHub Actions:** با هر push به `main`، بیلد APK و EXE
+خودکار اجرا می‌شوند (`.github/workflows/build-apk.yml` و
+`build-exe.yml`) و خروجی‌ها به‌صورت Release منتشر می‌شوند (`apk-N` و
+`exe-N`). نکتهٔ مهم: در Flet 1.1.4 خروجی APK اسمش `<نام پروژه>.apk`
+است (`PyS.apk`، نه `app-release.apk`) و خروجی ویندوز در
+`build/windows/PyS.exe` کپی می‌شود.
 
 ## حجم برنامه — چرا چند گیگ نیست؟
 
