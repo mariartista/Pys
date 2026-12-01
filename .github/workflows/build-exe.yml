@@ -23,11 +23,14 @@ jobs:
       # the flet-only requirements; tests above already ran with pygame.
       - run: cp requirements-android.txt requirements.txt
       - run: flet build windows --project PyS --product "PyS" --org dev.pys --description "PyS - like Scratch, with Python output"
+      - name: Zip Windows build
+        shell: pwsh
+        run: Compress-Archive -Path build/windows/* -DestinationPath build/PyS-windows.zip
       - uses: actions/upload-artifact@v4
         with:
           name: pys-exe
-          path: build/windows/PyS.exe
+          path: build/PyS-windows.zip
       - name: Publish EXE as release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "exe-${{ github.run_number }}" build/windows/PyS.exe --title "PyS EXE build ${{ github.run_number }}" --notes "Automated EXE build from main."
+        run: gh release create "exe-${{ github.run_number }}" build/PyS-windows.zip --title "PyS EXE build ${{ github.run_number }}" --notes "Automated EXE build from main."
