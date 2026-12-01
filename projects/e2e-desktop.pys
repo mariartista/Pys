@@ -1,0 +1,71 @@
+{
+  "app": "PyS",
+  "version": "0.1.0",
+  "language": "fa",
+  "sprite": {
+    "name": "Cat",
+    "x": 0,
+    "y": 0,
+    "direction": 90,
+    "size": 100
+  },
+  "blocks": [
+    {
+      "def": "when_flag",
+      "params": {},
+      "children": []
+    },
+    {
+      "def": "move",
+      "params": {
+        "steps": 10
+      },
+      "children": []
+    },
+    {
+      "def": "say",
+      "params": {
+        "text": "سلام!"
+      },
+      "children": []
+    },
+    {
+      "def": "repeat",
+      "params": {
+        "times": 4
+      },
+      "children": [
+        {
+          "def": "move",
+          "params": {
+            "steps": 10
+          },
+          "children": []
+        },
+        {
+          "def": "turn_right",
+          "params": {
+            "degrees": 90
+          },
+          "children": []
+        }
+      ]
+    },
+    {
+      "def": "set_var",
+      "params": {
+        "var": "امتیاز",
+        "value": "0"
+      },
+      "children": []
+    },
+    {
+      "def": "change_var",
+      "params": {
+        "var": "امتیاز",
+        "amount": 1
+      },
+      "children": []
+    }
+  ]
+}
