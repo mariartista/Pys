@@ -68,10 +68,10 @@ def test_codegen_compiles_and_runs():
         path = Path(tmp) / "sample.py"
         path.write_text(code, encoding="utf-8")
         env = dict(os.environ, SDL_VIDEODRIVER="dummy",
-                   PYS_DEMO_SECONDS="2")
+                   PYS_DEMO_SECONDS="2", PYTHONIOENCODING="utf-8")
         proc = subprocess.run(
             [sys.executable, str(path)], capture_output=True, text=True,
-            env=env, timeout=60)
+            encoding="utf-8", env=env, timeout=60)
         assert proc.returncode == 0, proc.stderr[-2000:]
         assert "move 10" in proc.stdout
         assert "سلام!" in proc.stdout
