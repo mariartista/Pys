@@ -181,3 +181,200 @@ pys/
   همان هسته را با PyQt6 برای دسکتاپ برداشت.
 - **Gradle در سندباکس**: daemon غیرفعال و IPv4 اجباری است
   (`build_apk.sh` خودش این‌ها را تنظیم می‌کند).
+
+---
+
+# PyS — like Scratch, with Python output 🐱
+
+**Version 0.1 (MVP) — built 28 November 2026**
+
+PyS is a Scratch-like block editor: snap blocks together, run them on the
+stage, and see **clean Python code** appear at the same moment. With one
+button you get a standalone `.py` file that runs without PyS.
+
+One codebase, two outputs: **Windows EXE** and **Android APK** — with Flet
+(Python + Flutter).
+
+## Downloads
+
+**Android (APK):** [PyS.apk — version 0.1](https://github.com/mariartista/Pys/releases/download/apk-8/PyS.apk) — 144,685,402 bytes (about 138 MB)
+
+**Windows (EXE):** coming soon — the EXE build is in progress and its link will appear here.
+
+## Run (on a computer — desktop version)
+
+**Linux / macOS:**
+
+```bash
+cd pys
+python -m venv .venv
+.venv/bin/pip install -r requirements.txt
+.venv/bin/python main.py
+```
+
+**Windows:**
+
+```bat
+cd pys
+python -m venv .venv
+.venv\Scripts\pip install -r requirements.txt
+.venv\Scripts\python main.py
+```
+
+**In the browser (the same app, no install):**
+
+```bash
+.venv/bin/flet run --web --port 8557
+# then open: http://127.0.0.1:8557/
+```
+
+## Desktop status (completed 28 November 2026)
+
+The desktop version is complete and tested — real bugs that broke the app
+at runtime were found and fixed:
+
+1. **`Page.update_async()` did not exist** — in Flet 1.1.4 this method was
+   removed; `page.update()` replaces it. The old version raised
+   `AttributeError` on first page load and the app never started. Fixed in
+   all 7 places.
+2. **`Dropdown(on_change=...)` did not exist** — in Flet 1.1.4 the
+   Dropdown change event is called `on_select` (language menu and the
+   choice parameter editor). Both fixed.
+3. **Nested target name was wrong** — inside a `repeat` block, the child
+   block's name was shown with the parent block's parameters (a raw
+   `{steps}`, for example). Now the target block's own parameter is used.
+4. **Persian variable names broke the generated code** — `set_var` and
+   `op_add` put the variable name in quotes (`x = 'امتیاز'`) and an `if`
+   with a Persian variable turned into plain `True`. Now a valid name stays
+   bare (`x = امتیاز`, `if امتیاز > 0:`) and only code injection is
+   rejected.
+
+**New in desktop:** a ■ Stop button (stops a running execution), a clear
+workspace button, and a live readout of the cat's position under the stage
+(`x / y / direction / size`).
+
+**Desktop tests (all passed, 28 November):**
+
+```bash
+.venv/bin/python tests/test_codegen.py   # core + headless run of output
+.venv/bin/python tests/test_ui_smoke.py  # interpreter + UI construction
+.venv/bin/python tests/test_render.py    # full page render with FakePage —
+                                         # the test that caught the
+                                         # update_async and Dropdown bugs
+```
+
+Output: `ALL CORE TESTS PASSED`, `ALL UI SMOKE TESTS PASSED`,
+`ALL RENDER TESTS PASSED`. The web smoke test was also confirmed: the
+`flet run --web` server came up and returned `HTTP 200`, then shut down
+cleanly.
+
+**End-to-end check (E2E):** the sample project (move + repeat + say +
+variable) was saved (`projects/e2e-desktop.pys`), its `.py` output was
+generated (`projects/e2e-desktop.py`), verified with `py_compile` and run
+with `SDL_VIDEODRIVER=dummy` and `PYS_DEMO_SECONDS=2` (exit code 0,
+output `[Cat] move 10 -> (10, 0)` and `[Cat] says: سلام!`), and reloading
+the project returned the same blocks.
+
+## Build the EXE (Windows — must run on Windows)
+
+```bash
+build_exe.bat
+# or manually:
+flet build windows --project PyS --product "PyS" --org dev.pys
+# output: build/windows/PyS.exe
+```
+
+## Build the APK (Android — also works on Linux)
+
+```bash
+./build_apk.sh
+# output: build/apk/PyS.apk
+```
+
+Requirements: Flutter SDK + Android SDK (API 34+) + Java 17.
+
+**Automatic builds with GitHub Actions:** on every push to `main`, the
+APK and EXE builds run automatically (`.github/workflows/build-apk.yml`
+and `build-exe.yml`) and the outputs are published as releases (`apk-N`
+and `exe-N`). Important detail: in Flet 1.1.4 the APK output is named
+`<project name>.apk` (`PyS.apk`, not `app-release.apk`) and the Windows
+output is copied to `build/windows/PyS.exe`. The Windows release is
+published as a zip of the whole `build/windows/` folder
+(`PyS-windows.zip`), because the exe alone cannot run without
+`flutter_windows.dll` and the `data/` folder next to it.
+
+## App size — why isn't it several gigabytes?
+
+Only the **core** is inside the executable: Flet + pygame + numpy + Pillow
+→ about **180 to 250 MB**. The other 34 libraries (opencv, pandas,
+sklearn and more) are not inside the app; when you need one, install it
+from the "Libraries" panel inside the app itself. If all 38 libraries
+were bundled, the app would be 700 MB to 1 GB.
+
+## What's in version 0.1?
+
+- **32 blocks** in 7 categories: events, motion, looks, sound, control,
+  variables, operators (repeat, forever, if, wait, move, turn, glide, say,
+  size…)
+- **Nested blocks**: repeat / if / forever hold the blocks inside them
+- **Live 480×360 stage**: press Run and the cat really moves and talks
+- **Live Python code**: with every change, the code on the right updates
+  at the same moment
+- **Standalone `.py` output**: runs with pygame, and without pygame it
+  simulates with text output — so the output always runs
+- **32 languages** (Persian default): Persian and English complete; the
+  other 30 languages have menus, categories and main buttons (block labels
+  are English for now) — Persian/Arabic/Urdu/Hebrew are right-to-left (RTL)
+- **Library manager**: pygame + 37 other libraries, with install status
+  and an install button
+- **Save / open projects** (`.pys`) and **`.py` export**
+
+## Folder structure
+
+```
+pys/
+├── main.py                 # Flet UI + block interpreter
+├── pys/core/
+│   ├── blocks.py           # 32 block definitions
+│   ├── codegen.py          # standalone Python code generation
+│   ├── i18n.py             # 32 languages
+│   ├── libs.py             # 38 libraries + pip install
+│   └── project.py          # .pys save and .py export
+├── tests/
+│   ├── test_codegen.py     # core tests (codegen + headless run)
+│   ├── test_ui_smoke.py    # interpreter and UI construction tests
+│   └── test_render.py      # full page render test (FakePage)
+├── examples/sample.pys     # sample project
+├── examples/sample.py      # sample Python output
+├── projects/               # your saved projects
+├── requirements.txt
+├── build_exe.bat / build_apk.sh
+└── README.md / README_FA.md
+```
+
+## Tests
+
+```bash
+.venv/bin/python tests/test_codegen.py   # core + headless run of output
+.venv/bin/python tests/test_ui_smoke.py  # interpreter + UI construction
+.venv/bin/python tests/test_render.py    # full page render (FakePage)
+```
+
+## What's left for version 1.0?
+
+- Real drag-and-drop of blocks (now: click to add + up/down/delete buttons)
+- Multiple sprites and different scenes, real costumes and sounds
+- System FilePicker for save/open (now: the `projects/` folder)
+- Full translation of block labels in the 30 languages
+- In-app EXE export of the user's own project
+- More blocks: collision, sensors, lists, functions
+- The `if_else` block has no else branch in the interpreter and output yet
+  (it behaves like `if`)
+
+## Technical decisions
+
+- **Flet first**, because one codebase gives both EXE and APK; if
+  drag-and-drop falls short in Flet, the core (`pys/core/`) is independent
+  and can be reused with PyQt6 for desktop.
+- **Gradle in the sandbox**: daemon off and IPv4 mandatory
+  (`build_apk.sh` sets these itself).
