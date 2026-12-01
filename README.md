@@ -1,6 +1,6 @@
 # PyS — مثل اسکرچ، با خروجی پایتون 🐱
 
-**نسخه ۰٫۱ (MVP) — ساخته شده ۲۸ نوامبر ۲۰۲۶**
+**نسخه ۱٫۰ — ساخته شده ۱ دسامبر ۲۰۲۶**
 
 PyS یک ویرایشگر بلوکی مثل اسکرچ است؛ بلوک‌ها را کنار هم می‌چینی، روی صحنه
 اجرا می‌کنی و **همان لحظه کد تمیز پایتون** را می‌بینی. با یک دکمه، فایل
@@ -10,11 +10,11 @@ PyS یک ویرایشگر بلوکی مثل اسکرچ است؛ بلوک‌ها 
 
 ## دانلود
 
-**اندروید (APK):** [PyS.apk — نسخه ۰٫۱](https://github.com/mariartista/Pys/releases/download/v0.1/PyS.apk) — ۱۴۴٬۶۸۵٬۲۹۸ بایت (حدود ۱۳۸ مگابایت)
+**اندروید (APK):** [PyS.apk — نسخه ۱٫۰](https://github.com/mariartista/Pys/releases/download/v1.0/PyS.apk) — ۱۴۴٬۷۷۵٬۵۸۶ بایت (حدود ۱۳۸ مگابایت)
 
-**ویندوز (EXE):** [PyS-windows.zip — نسخه ۰٫۱](https://github.com/mariartista/Pys/releases/download/v0.1/PyS-windows.zip) — ۳۶٬۵۷۱٬۶۰۰ بایت (حدود ۳۵ مگابایت) — بعد از دانلود از حالت فشرده خارجش کن و `PyS.exe` را اجرا کن.
+**ویندوز (اینستالر):** [PyS-Setup-1.0.0.exe — نسخه ۱٫۰](https://github.com/mariartista/Pys/releases/download/v1.0/PyS-Setup-1.0.0.exe) — ۵۰٬۸۰۵٬۶۵۷ بایت (حدود ۴۸٫۵ مگابایت) — اینستالر خودش VC++ و چیزهایی که سیستم لازم دارد را نصب می‌کند و شرت‌کات PyS را روی دسکتاپ و منوی Start می‌گذارد.
 
-هر دو فایل در یک ریلیز هستند: [PyS v0.1](https://github.com/mariartista/Pys/releases/tag/v0.1)
+هر دو فایل در یک ریلیز هستند: [PyS v1.0](https://github.com/mariartista/Pys/releases/tag/v1.0)
 
 ## اجرا (روی کامپیوتر — نسخه دسکتاپ)
 
@@ -120,17 +120,23 @@ flet build windows --project PyS --product "PyS" --org dev.pys
 وقتی لازمشان داشتی، از پنل «کتابخانه‌ها» داخل خود برنامه نصبشان می‌کنی.
 اگر همهٔ ۳۸ کتابخانه را داخل فایل می‌گذاشتیم، برنامه ۷۰۰ مگ تا ۱ گیگ می‌شد.
 
-## چی داخل نسخه ۰٫۱ هست؟
+## چی داخل نسخه ۱٫۰ هست؟
 
-- **۳۲ بلوک** در ۷ دسته: رویداد، حرکت، ظاهر، صدا، کنترل، متغیر، عملگر
-  (تکرار، برای همیشه، اگر، صبر کن، حرکت، چرخش، سر خوردن، بگو، اندازه…)
+- **۴۲ بلوک** در ۱۰ دسته: رویداد، حرکت، ظاهر، صدا، کنترل، متغیر، عملگر،
+  حسگر، لیست، توابع (تکرار، برای همیشه، اگر/اگرـدیگر، صبر کن، حرکت، چرخش،
+  سر خوردن، بگو، اندازه، برخورد، لیست، تعریف تابع…)
+- **کشیدن و رها کردن واقعی بلوک‌ها** (با دکمهٔ بالا/پایین/حذف هم می‌شود)
+- **چند اسپرایت و چند صحنه، لباس و صدای واقعی**
+- **FilePicker سیستمی** برای ذخیره/باز کردن پروژه
 - **بلوک‌های تو در تو**: تکرار / اگر / برای همیشه بلوک‌های داخل خودشان را دارند
 - **صحنهٔ زنده ۴۸۰×۳۶۰**: با دکمهٔ اجرا، گربه واقعاً حرکت می‌کند و حرف می‌زند
 - **کد پایتون زنده**: با هر تغییری، کد سمت راست همان لحظه عوض می‌شود
 - **خروجی ‎.py مستقل**: با pygame اجرا می‌شود، و اگر pygame نباشد با چاپ
   متن شبیه‌سازی می‌کند — یعنی خروجی همیشه اجرا می‌شود
+- **خروجی پروژهٔ آمادهٔ ساخت برای ویندوز داخل برنامه** (فایل zip با
+  `main.py` و `build.bat` — برای ساخت EXE روی آن کامپیوتر به Flutter SDK نیاز است)
 - **۳۲ زبان** (فارسی پیش‌فرض): فارسی و انگلیسی کامل؛ ۳۰ زبان دیگر منوها،
-  دسته‌ها و دکمه‌های اصلی را دارند (برچسب بلوک‌ها فعلاً انگلیسی است)
+  دسته‌ها، دکمه‌ها و **برچسب بلوک‌ها** را هم دارند
   — فارسی/عربی/اردو/عبری راست‌چین (RTL)
 - **مدیر کتابخانه‌ها**: pygame + ۳۷ کتابخانهٔ دیگر، با وضعیت نصب و دکمهٔ نصب
 - **ذخیره/باز کردن پروژه** (`.pys`) و **خروجی ‎.py**
@@ -141,15 +147,22 @@ flet build windows --project PyS --product "PyS" --org dev.pys
 pys/
 ├── main.py                 # رابط کاربری Flet + مفسر بلوک‌ها
 ├── pys/core/
-│   ├── blocks.py           # ۳۲ تعریف بلوک
+│   ├── blocks.py           # ۴۲ تعریف بلوک
 │   ├── codegen.py          # تولید کد پایتون مستقل
 │   ├── i18n.py             # ۳۲ زبان
 │   ├── libs.py             # ۳۸ کتابخانه + نصب با pip
 │   └── project.py          # ذخیره .pys و خروجی .py
+├── installer/
+│   └── pys.iss             # اسکریپت اینستالر Inno Setup (ویندوز)
 ├── tests/
 │   ├── test_codegen.py     # تست هسته (codegen + اجرا headless)
 │   ├── test_ui_smoke.py    # تست مفسر و ساخت UI
-│   └── test_render.py      # تست رندر کامل صفحه (FakePage)
+│   ├── test_render.py      # تست رندر کامل صفحه (FakePage)
+│   ├── test_v1_blocks.py   # تست بلوک‌های نسخه ۱٫۰
+│   ├── test_v1_i18n.py     # تست ترجمهٔ برچسب‌ها
+│   ├── test_v1_ui.py       # تست UI نسخه ۱٫۰
+│   ├── test_startup.py     # تست ایمنی راه‌اندازی
+│   └── test_installer.py   # تست اینستالر و ورک‌فلو
 ├── examples/sample.pys     # پروژه نمونه
 ├── examples/sample.py      # خروجی پایتون نمونه
 ├── projects/               # پروژه‌های ذخیره‌شده تو
@@ -164,17 +177,24 @@ pys/
 .venv/bin/python tests/test_codegen.py   # هسته + اجرای headless خروجی
 .venv/bin/python tests/test_ui_smoke.py  # مفسر + ساخت UI
 .venv/bin/python tests/test_render.py    # رندر کامل صفحه (FakePage)
+.venv/bin/python tests/test_v1_blocks.py # بلوک‌های نسخه ۱٫۰
+.venv/bin/python tests/test_v1_i18n.py   # ترجمهٔ برچسب‌ها
+.venv/bin/python tests/test_v1_ui.py     # UI نسخه ۱٫۰
+.venv/bin/python tests/test_startup.py   # ایمنی راه‌اندازی
+.venv/bin/python tests/test_installer.py # اینستالر و ورک‌فلو
 ```
 
-## چی برای نسخه ۱٫۰ مانده؟
+## تازه‌های نسخه ۱٫۰ (نسبت به ۰٫۱)
 
-- کشیدن و رها کردن واقعی بلوک‌ها (فعلاً کلیک برای اضافه کردن + دکمهٔ بالا/پایین/حذف)
+- اینستالر واقعی ویندوز (Inno Setup): خودش VC++ را نصب می‌کند و شرت‌کات
+  روی دسکتاپ و منوی Start می‌گذارد
+- کشیدن و رها کردن واقعی بلوک‌ها
 - چند اسپرایت و صحنه‌های مختلف، لباس و صدای واقعی
-- FilePicker سیستمی برای ذخیره/باز کردن (فعلاً پوشهٔ `projects/`)
+- FilePicker سیستمی برای ذخیره/باز کردن
 - ترجمهٔ کامل برچسب بلوک‌ها در ۳۰ زبان
-- خروجی EXE از پروژهٔ خود کاربر داخل برنامه
+- خروجی پروژهٔ آمادهٔ ساخت برای ویندوز داخل برنامه
 - بلوک‌های بیشتر: برخورد، حسگر، لیست، توابع
-- بلوک `if_else` در مفسر و خروجی فعلاً شاخه else ندارد (مثل `if` عمل می‌کند)
+- بلوک `if_else` حالا شاخهٔ else را هم در مفسر و هم در خروجی دارد
 
 ## تصمیم‌های فنی
 
@@ -188,7 +208,7 @@ pys/
 
 # PyS — like Scratch, with Python output 🐱
 
-**Version 0.1 (MVP) — built 28 November 2026**
+**Version 1.0 — built 1 December 2026**
 
 PyS is a Scratch-like block editor: snap blocks together, run them on the
 stage, and see **clean Python code** appear at the same moment. With one
@@ -199,11 +219,11 @@ One codebase, two outputs: **Windows EXE** and **Android APK** — with Flet
 
 ## Downloads
 
-**Android (APK):** [PyS.apk — version 0.1](https://github.com/mariartista/Pys/releases/download/v0.1/PyS.apk) — 144,685,298 bytes (about 138 MB)
+**Android (APK):** [PyS.apk — version 1.0](https://github.com/mariartista/Pys/releases/download/v1.0/PyS.apk) — 144,775,586 bytes (about 138 MB)
 
-**Windows (EXE):** [PyS-windows.zip — version 0.1](https://github.com/mariartista/Pys/releases/download/v0.1/PyS-windows.zip) — 36,571,600 bytes (about 35 MB) — unzip it and run `PyS.exe`.
+**Windows (installer):** [PyS-Setup-1.0.0.exe — version 1.0](https://github.com/mariartista/Pys/releases/download/v1.0/PyS-Setup-1.0.0.exe) — 50,805,657 bytes (about 48.5 MB) — the installer installs the VC++ runtime itself and puts PyS shortcuts on the Desktop and in the Start menu.
 
-Both files are in one release: [PyS v0.1](https://github.com/mariartista/Pys/releases/tag/v0.1)
+Both files are in one release: [PyS v1.0](https://github.com/mariartista/Pys/releases/tag/v1.0)
 
 ## Run (on a computer — desktop version)
 
@@ -303,9 +323,11 @@ and `build-exe.yml`) and the outputs are published as releases (`apk-N`
 and `exe-N`). Important detail: in Flet 1.1.4 the APK output is named
 `<project name>.apk` (`PyS.apk`, not `app-release.apk`) and the Windows
 output is copied to `build/windows/PyS.exe`. The Windows release is
-published as a zip of the whole `build/windows/` folder
-(`PyS-windows.zip`), because the exe alone cannot run without
-`flutter_windows.dll` and the `data/` folder next to it.
+published as a real installer (`PyS-Setup-1.0.0.exe`, built with Inno
+Setup from `installer/pys.iss`), because the exe alone cannot run without
+`flutter_windows.dll` and the `data/` folder next to it; the installer
+also installs the VC++ Redistributable 2022 x64 and creates Desktop and
+Start-menu shortcuts.
 
 ## App size — why isn't it several gigabytes?
 
@@ -315,20 +337,25 @@ sklearn and more) are not inside the app; when you need one, install it
 from the "Libraries" panel inside the app itself. If all 38 libraries
 were bundled, the app would be 700 MB to 1 GB.
 
-## What's in version 0.1?
+## What's in version 1.0?
 
-- **32 blocks** in 7 categories: events, motion, looks, sound, control,
-  variables, operators (repeat, forever, if, wait, move, turn, glide, say,
-  size…)
+- **42 blocks** in 10 categories: events, motion, looks, sound, control,
+  variables, operators, sensing, lists, functions (repeat, forever,
+  if/if_else, wait, move, turn, glide, say, size, touching, lists, define…)
+- **Real drag-and-drop of blocks** (up/down/delete buttons kept as fallback)
+- **Multiple sprites and scenes, real costumes and sounds**
+- **System FilePicker** for save/open
 - **Nested blocks**: repeat / if / forever hold the blocks inside them
 - **Live 480×360 stage**: press Run and the cat really moves and talks
 - **Live Python code**: with every change, the code on the right updates
   at the same moment
 - **Standalone `.py` output**: runs with pygame, and without pygame it
   simulates with text output — so the output always runs
+- **In-app Windows-project export** (a zip with `main.py` and `build.bat` —
+  building the EXE on that PC needs the Flutter SDK)
 - **32 languages** (Persian default): Persian and English complete; the
-  other 30 languages have menus, categories and main buttons (block labels
-  are English for now) — Persian/Arabic/Urdu/Hebrew are right-to-left (RTL)
+  other 30 languages have menus, categories, main buttons **and block
+  labels** — Persian/Arabic/Urdu/Hebrew are right-to-left (RTL)
 - **Library manager**: pygame + 37 other libraries, with install status
   and an install button
 - **Save / open projects** (`.pys`) and **`.py` export**
@@ -339,15 +366,22 @@ were bundled, the app would be 700 MB to 1 GB.
 pys/
 ├── main.py                 # Flet UI + block interpreter
 ├── pys/core/
-│   ├── blocks.py           # 32 block definitions
+│   ├── blocks.py           # 42 block definitions
 │   ├── codegen.py          # standalone Python code generation
 │   ├── i18n.py             # 32 languages
 │   ├── libs.py             # 38 libraries + pip install
 │   └── project.py          # .pys save and .py export
+├── installer/
+│   └── pys.iss             # Inno Setup installer script (Windows)
 ├── tests/
 │   ├── test_codegen.py     # core tests (codegen + headless run)
 │   ├── test_ui_smoke.py    # interpreter and UI construction tests
-│   └── test_render.py      # full page render test (FakePage)
+│   ├── test_render.py      # full page render test (FakePage)
+│   ├── test_v1_blocks.py   # version 1.0 block tests
+│   ├── test_v1_i18n.py     # block-label translation tests
+│   ├── test_v1_ui.py       # version 1.0 UI tests
+│   ├── test_startup.py     # startup safety-net tests
+│   └── test_installer.py   # installer and workflow tests
 ├── examples/sample.pys     # sample project
 ├── examples/sample.py      # sample Python output
 ├── projects/               # your saved projects
@@ -362,18 +396,25 @@ pys/
 .venv/bin/python tests/test_codegen.py   # core + headless run of output
 .venv/bin/python tests/test_ui_smoke.py  # interpreter + UI construction
 .venv/bin/python tests/test_render.py    # full page render (FakePage)
+.venv/bin/python tests/test_v1_blocks.py # version 1.0 blocks
+.venv/bin/python tests/test_v1_i18n.py   # block-label translations
+.venv/bin/python tests/test_v1_ui.py     # version 1.0 UI
+.venv/bin/python tests/test_startup.py   # startup safety net
+.venv/bin/python tests/test_installer.py # installer and workflow
 ```
 
-## What's left for version 1.0?
+## What's new in version 1.0 (vs 0.1)?
 
-- Real drag-and-drop of blocks (now: click to add + up/down/delete buttons)
-- Multiple sprites and different scenes, real costumes and sounds
-- System FilePicker for save/open (now: the `projects/` folder)
+- Real Windows installer (Inno Setup): installs the VC++ runtime itself
+  and puts shortcuts on the Desktop and in the Start menu
+- Real drag-and-drop of blocks
+- Multiple sprites and scenes, real costumes and sounds
+- System FilePicker for save/open
 - Full translation of block labels in the 30 languages
-- In-app EXE export of the user's own project
+- In-app Windows-project export
 - More blocks: collision, sensors, lists, functions
-- The `if_else` block has no else branch in the interpreter and output yet
-  (it behaves like `if`)
+- The `if_else` block now has a working else branch in the interpreter
+  and in the generated code
 
 ## Technical decisions
 
