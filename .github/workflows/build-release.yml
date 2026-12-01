@@ -8,11 +8,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Replace installer asset in v1.0
+      - name: Replace APK asset in v1.0
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           mkdir -p dist
-          gh release download exe-36 --pattern 'PyS-Setup-1.0.0.exe' --dir dist
+          gh release download apk-38 --pattern 'PyS.apk' --dir dist
           ls -l dist
-          gh release upload "v1.0" dist/PyS-Setup-1.0.0.exe --clobber
+          gh release upload "v1.0" dist/PyS.apk --clobber
