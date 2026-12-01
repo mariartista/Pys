@@ -36,6 +36,9 @@ CATEGORIES = [
     ("control", "#FFAB19"),
     ("variables", "#FF8C1A"),
     ("operators", "#59C059"),
+    ("sensing", "#5CB1D6"),
+    ("lists", "#FF661A"),
+    ("functions", "#FF6680"),
 ]
 
 BLOCKS: list[BlockDef] = [
@@ -115,7 +118,7 @@ BLOCKS: list[BlockDef] = [
              "if {condition}:\n{children}", "#FFAB19", container=True),
     BlockDef("if_else", "control", "if_else",
              [Param("condition", "text", "x > 0")],
-             "if {condition}:\n{children}\nelse:\n    pass  # else branch",
+             "if {condition}:\n{children}\nelse:\n{else_children}",
              "#FFAB19", container=True),
     BlockDef("stop_all", "control", "stop_all", [],
              "stop_all()", "#FFAB19"),
@@ -141,6 +144,40 @@ BLOCKS: list[BlockDef] = [
     BlockDef("print_text", "operators", "print_text",
              [Param("text", "text", "سلام دنیا!")],
              "print({text!r})", "#59C059"),
+    # ---- sensing ----
+    BlockDef("touching_edge", "sensing", "touching_edge", [],
+             "if sprite.touching_edge():\n{children}", "#5CB1D6",
+             container=True),
+    BlockDef("touching_sprite", "sensing", "touching_sprite",
+             [Param("other", "text", "Cat")],
+             "if sprite.touching_sprite({other!r}):\n{children}", "#5CB1D6",
+             container=True),
+    BlockDef("ask", "sensing", "ask",
+             [Param("text", "text", "اسمت چیه؟")],
+             "answer = ask({text!r})", "#5CB1D6"),
+    BlockDef("reset_timer", "sensing", "reset_timer", [],
+             "reset_timer()", "#5CB1D6"),
+    # ---- lists ----
+    BlockDef("list_add", "lists", "list_add",
+             [Param("list", "var", "لیست"), Param("value", "text", "1")],
+             "{list}.append({value})", "#FF661A"),
+    BlockDef("list_remove", "lists", "list_remove",
+             [Param("list", "var", "لیست"), Param("index", "number", 1)],
+             "{list}.pop({index} - 1) if len({list}) >= {index} else None",
+             "#FF661A"),
+    BlockDef("list_clear", "lists", "list_clear",
+             [Param("list", "var", "لیست")],
+             "{list}.clear()", "#FF661A"),
+    BlockDef("list_length", "lists", "list_length",
+             [Param("list", "var", "لیست"), Param("var", "var", "طول")],
+             "{var} = len({list})", "#FF661A"),
+    # ---- functions ----
+    BlockDef("define_function", "functions", "define_function",
+             [Param("name", "text", "my_func")],
+             "def {name}():\n{children}", "#FF6680", container=True),
+    BlockDef("call_function", "functions", "call_function",
+             [Param("name", "text", "my_func")],
+             "{name}()", "#FF6680"),
 ]
 
 BY_ID = {b.id: b for b in BLOCKS}
@@ -157,6 +194,6 @@ def default_params(block_id: str) -> dict:
 
 
 def new_instance(block_id: str) -> dict:
-    """A serialisable block instance: {def, params, children}."""
+    """A serialisable block instance: {def, params, children, else_children}."""
     return {"def": block_id, "params": default_params(block_id),
-            "children": []}
+            "children": [], "else_children": []}
