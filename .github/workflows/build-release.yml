@@ -1,0 +1,21 @@
+name: Build PyS v0.1 Release
+permissions:
+  contents: write
+on:
+  workflow_dispatch:
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download APK and EXE zip from their releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p dist
+          gh release download apk-9 --pattern 'PyS.apk' --dir dist
+          gh release download exe-11 --pattern 'PyS-windows.zip' --dir dist
+          ls -l dist
+      - name: Publish combined v0.1 release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "v0.1" dist/PyS.apk dist/PyS-windows.zip --title "PyS v0.1" --notes "PyS v0.1 — Android APK + Windows zip in one release."
