@@ -1,4 +1,4 @@
-name: Build PyS v0.1 Release
+name: Build PyS v1.0 Release
 permissions:
   contents: write
 on:
@@ -8,15 +8,15 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Download APK and EXE zip from their releases
+      - name: Download APK and installer from their releases
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           mkdir -p dist
-          gh release download apk-9 --pattern 'PyS.apk' --dir dist
-          gh release download exe-11 --pattern 'PyS-windows.zip' --dir dist
+          gh release download apk-31 --pattern 'PyS.apk' --dir dist
+          gh release download exe-31 --pattern 'PyS-Setup-1.0.0.exe' --dir dist
           ls -l dist
-      - name: Publish combined v0.1 release
+      - name: Publish combined v1.0 release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "v0.1" dist/PyS.apk dist/PyS-windows.zip --title "PyS v0.1" --notes "PyS v0.1 — Android APK + Windows zip in one release."
+        run: gh release create "v1.0" dist/PyS.apk dist/PyS-Setup-1.0.0.exe --title "PyS v1.0" --notes "PyS v1.0 — Android APK + Windows installer (with VC++ runtime and Desktop/Start menu shortcuts) in one release."
