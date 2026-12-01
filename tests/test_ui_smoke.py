@@ -50,9 +50,13 @@ def test_interpreter():
 def test_controls_construct():
     state = app.AppState()
     palette = app.build_palette(state)
+    # v1.0: each palette button is wrapped in an ft.Draggable
+    # (drag it onto the workspace to add the block); count both forms.
     n_buttons = sum(
         1 for sec in palette.controls
-        if isinstance(sec, ft.FilledButton))
+        if isinstance(sec, ft.FilledButton)
+        or (isinstance(sec, ft.Draggable)
+            and isinstance(sec.content, ft.FilledButton)))
     assert n_buttons == len(blocks_mod.BLOCKS), n_buttons
     stage = app.build_stage(state)
     assert isinstance(stage, ft.Container)
