@@ -30,7 +30,7 @@ def sample_blocks():
 def test_block_count():
     assert len(blocks.BLOCKS) >= 25, len(blocks.BLOCKS)
     cats = {b.category for b in blocks.BLOCKS}
-    assert len(cats) == 7, cats
+    assert len(cats) == 10, cats
     print(f"OK blocks: {len(blocks.BLOCKS)} blocks in {len(cats)} categories")
 
 
