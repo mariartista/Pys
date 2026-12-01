@@ -1,0 +1,24 @@
+name: Build PyS EXE
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+jobs:
+  exe:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - run: python tests/test_codegen.py
+      - run: flet build windows --project PyS --product "PyS" --org dev.pys --description "PyS - like Scratch, with Python output"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pys-exe
+          path: build/windows/x64/runner/Release/PyS.exe
+      - name: Publish EXE as release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "exe-${{ github.run_number }}" build/windows/x64/runner/Release/PyS.exe --title "PyS EXE build ${{ github.run_number }}" --notes "Automated EXE build from main."
